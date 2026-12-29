@@ -273,6 +273,18 @@ extension ViewController: WKScriptMessageHandler {
                 break
             case "google-oauth":
                 handleGoogleOAuth(message: message)
+            case "open-notification-settings":
+                // Deep link into this app's notification settings so a user whose
+                // notifications were denied can re-enable them without hunting through
+                // the Settings app.
+                DispatchQueue.main.async {
+                    if #available(iOS 16.0, *),
+                       let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    } else if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
             case "print":
                 printView(webView: CompanioNation.webView)
             case "push-subscribe":
